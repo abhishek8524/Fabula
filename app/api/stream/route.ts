@@ -1,4 +1,7 @@
-import { getState, subscribe } from "../../../lib/store";
+import { brainInfo } from "../../../lib/brain";
+import { getState, setBrainStatus, subscribe } from "../../../lib/store";
+
+setBrainStatus(brainInfo());
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

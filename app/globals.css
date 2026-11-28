@@ -552,3 +552,8 @@ sup, sub { font-size: .6em; line-height: 0; }
   .audience-screen { padding: 20px; }
   .points { grid-template-columns: 1fr; }
 }
+
+/* Fabula's own AI status, in the caption bar */
+.brainline { color: var(--yellow); font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brainline.warn { color: #ff9b91; }
+.brainline a { color: inherit; }

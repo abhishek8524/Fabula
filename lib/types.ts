@@ -4,6 +4,7 @@ export type EquationMode = "drawn" | "typed" | "pen";
 export type SceneLayout = "title" | "steps" | "picture";
 
 export interface Settings {
+  engine: "builtin" | "voiceos"; // who understands speech and draws: Fabula's own AI, or VoiceOS
   pictureStyle: PictureStyle; // default for new boards
   equations: EquationMode;
   autoConnect: boolean; // draw arrows on "because", "leads to", "so"
@@ -36,6 +37,17 @@ export interface Caption {
   at: number;
   source: "voiceos" | "browser";
   final: boolean;
+}
+
+// Fabula's built-in drawing AI (speech -> board actions).
+export interface BrainStatus {
+  configured: boolean; // an AI key is set in .env.local
+  provider?: string; // "groq" | "gemini" | "openrouter" | "ollama"
+  model?: string;
+  busy: boolean; // turning speech into drawing right now
+  error?: string; // last problem, shown to the user
+  lastAt?: number; // last successful drawing
+  lastActions?: string[]; // what it just did, e.g. ["add_scene: The Storm"]
 }
 
 export interface Presentation {
@@ -180,5 +192,6 @@ export interface FabulaState {
   captions: Caption[];
   present: Presentation;
   voiceosSeenAt?: number; // last time VoiceOS talked to Fabula
+  brain: BrainStatus;
   lastEvent?: { action: string; at: number; label?: string };
 }

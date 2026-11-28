@@ -22,7 +22,7 @@ export default function Present() {
   const [rehearse, setRehearse] = useState(false);
   useEffect(() => setRehearse(new URLSearchParams(location.search).has("rehearse")), []);
   const s = state?.session;
-  useSpeechCaptions(!!s?.listening && !s?.paused && !!state?.settings.captionsOnBoard, state?.settings.speakLanguage ?? "auto");
+  useSpeechCaptions(!!s?.listening && !s?.paused && (!!state?.settings.captionsOnBoard || state?.settings.engine === "builtin"), state?.settings.speakLanguage ?? "auto");
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

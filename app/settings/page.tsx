@@ -240,7 +240,40 @@ export default function SettingsPage() {
         {section === "microphone" && (
           <>
             <h1>Microphone &amp; audio</h1>
-            <p className="lead">VoiceOS hears you and tells Fabula what to draw. Your browser shows live captions.</p>
+            <p className="lead">Choose who understands what you say and draws it on the board.</p>
+            <section className="scard">
+              <h3>Drawing engine</h3>
+              <div className="radios">
+                {([
+                  ["builtin", "Fabula’s own AI (recommended)", "Chrome hears you; a free AI (Groq) turns each sentence into scenes, notes and steps. No extra app."],
+                  ["voiceos", "VoiceOS", "Talk to the VoiceOS app with its Agent shortcut; it draws through the Fabula integration."],
+                ] as const).map(([k, t, d]) => (
+                  <button key={k} className={`radio ${s.engine === k ? "on" : ""}`} onClick={() => set({ engine: k })}>
+                    <img src={s.engine === k ? "/figma/radio-on.svg" : "/figma/radio-off.svg"} width={18} height={18} alt="" />
+                    <span className="rtext"><b>{t}</b><span className="muted">{d}</span></span>
+                  </button>
+                ))}
+              </div>
+            </section>
+            {s.engine === "builtin" && (
+              <section className="scard">
+                <h3>Fabula’s AI</h3>
+                <p>
+                  {state.brain.configured
+                    ? `✅ Ready — using ${state.brain.provider} (${state.brain.model}).`
+                    : "Not set up yet. It’s free and takes a minute:"}
+                </p>
+                {state.brain.error && <p className="testout">Last problem: {state.brain.error}</p>}
+                {!state.brain.configured && (
+                  <ol className="steps">
+                    <li>Go to <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">console.groq.com/keys</a>, sign in (free, no card) and create an API key.</li>
+                    <li>Add it to the file <code>.env.local</code> in the Fabula folder as <code>GROQ_API_KEY=your-key</code>.</li>
+                    <li>Restart Fabula (<code>npm start</code>).</li>
+                  </ol>
+                )}
+                <p className="muted small">Your key stays on this computer in .env.local and is never shown in the browser. Alternatives: OPENROUTER_API_KEY, GEMINI_API_KEY (free project), or BRAIN_PROVIDER=ollama for fully offline.</p>
+              </section>
+            )}
             <section className="scard">
               <h3>VoiceOS</h3>
               <p>{voiceos ? `✅ Connected — last heard ${new Date(voiceos).toLocaleString()}.` : "Not connected yet."}</p>

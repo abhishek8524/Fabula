@@ -167,6 +167,7 @@ async function iconify(style: "cartoons" | "icons" | "sketch", q: string, used: 
   const want = q.trim().replace(/\s+/g, "-");
   const fits = names.filter((n) => {
     const name = n.split(":")[1];
+    if (name.startsWith("flag-") && want !== "flag") return false; // "city" must not pick a country flag
     return !used.has(n) && (name === want || name.split("-").includes(want) || name.startsWith(`${want}-`));
   });
   const hit = fits.find((n) => n.split(":")[1] === want) ?? fits.sort((a, b) => a.length - b.length)[0];
@@ -195,7 +196,8 @@ function iconQueries(text: string) {
   const mapped = words.map((w) => ICON_WORDS[w]).filter(Boolean);
   const stems = words.map((w) => w.replace(/(ing|ed|es|s)$/, "")).filter((w) => w.length > 2);
   const skip = new Set(["new", "next", "down", "tight", "idle", "big", "small", "good", "bad", "only", "add", "deal", "opened", "real"]);
-  const nouns = words.slice().reverse().filter((w) => !skip.has(w));
+  // Short picture words ("dragon city night") lead with the subject; long sentences end with it.
+  const nouns = (words.length <= 4 ? words : words.slice().reverse()).filter((w) => !skip.has(w));
   return [...new Set([...mapped, ...nouns, ...stems.filter((w) => !skip.has(w))])].filter(Boolean);
 }
 

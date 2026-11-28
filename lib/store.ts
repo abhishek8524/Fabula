@@ -5,6 +5,7 @@ import { findImage } from "./images";
 import type {
   Board,
   BoardType,
+  BrainStatus,
   Caption,
   EquationMode,
   FabulaState,
@@ -33,11 +34,13 @@ type Store = {
   captions: Caption[];
   present: Presentation;
   voiceosSeenAt?: number;
+  brain: BrainStatus;
   lastEvent?: FabulaState["lastEvent"];
   emitter: EventEmitter;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
+  engine: "builtin",
   pictureStyle: "cartoons",
   equations: "drawn",
   autoConnect: true,
@@ -107,6 +110,7 @@ if (!g.__fabula) {
     session: { listening: false, paused: false, elapsedMs: 0 },
     captions: [],
     present: { index: 0, black: false, frozen: false, durationMin: 10 },
+    brain: { configured: false, busy: false },
     emitter,
   };
 }
@@ -116,6 +120,7 @@ store.settings ??= { ...DEFAULT_SETTINGS };
 store.session ??= { listening: false, paused: false, elapsedMs: 0 };
 store.captions ??= [];
 store.present ??= { index: 0, black: false, frozen: false, durationMin: 10 };
+store.brain ??= { configured: false, busy: false };
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const norm = (s: string) => s.trim().toLowerCase();
@@ -143,6 +148,7 @@ export function getState(): FabulaState {
     captions: store.captions,
     present: store.present,
     voiceosSeenAt: store.voiceosSeenAt,
+    brain: store.brain,
     lastEvent: store.lastEvent,
   };
 }
@@ -191,7 +197,18 @@ function requireBoard(): Board {
   return b;
 }
 
-function labelOf(item: Item): string {
+// For the built-in AI: update its status (shown on screen) and look things up on the board.
+export function setBrainStatus(patch: Partial<BrainStatus>) {
+  store.brain = { ...store.brain, ...patch };
+  store.emitter.emit("change", getState());
+}
+export const activeBoard = () => active();
+export const findOnBoard = (ref: string) => {
+  const b = active();
+  return b ? findItem(b, ref) : undefined;
+};
+
+export function labelOf(item: Item): string {
   if (item.kind === "panel" || item.kind === "step") return item.title;
   if (item.kind === "tile") return item.caption;
   return item.label;

@@ -244,6 +244,19 @@ function Gaps({ board }: { board: Board }) {
 
 /* ---------------- Caption bar ---------------- */
 
+// What Fabula's own AI is doing right now (built-in engine only).
+function BrainLine({ state }: { state: FabulaState }) {
+  const { brain, settings, session } = state;
+  if (settings.engine !== "builtin" || !session.listening) return null;
+  if (!brain.configured)
+    return <div className="brainline warn">No AI key yet: <a href="/settings#microphone">add a free Groq key</a> so Fabula can draw what you say.</div>;
+  if (brain.error) return <div className="brainline warn">{brain.error}</div>;
+  if (brain.busy) return <div className="brainline">✎ Fabula is drawing…</div>;
+  if (brain.lastActions?.length && brain.lastAt && Date.now() - brain.lastAt < 8000)
+    return <div className="brainline">✓ {brain.lastActions.join(" · ")}</div>;
+  return null;
+}
+
 function CaptionBar({ state, board, latest, onNext }: { state: FabulaState; board: Board; latest: string; onNext?: () => void }) {
   const { session, settings } = state;
   const live = session.listening && !session.paused;
@@ -266,9 +279,10 @@ function CaptionBar({ state, board, latest, onNext }: { state: FabulaState; boar
       </button>
       <Wave on={live} />
       <div className="captext">
+        <BrainLine state={state} />
         {settings.interpret && <div className="speaking">Speaking {settings.speakLanguage === "auto" ? "· auto-detected" : langInfo(settings.speakLanguage).native}</div>}
         {!session.listening ? (
-          <span className="dim">Press play, then talk to VoiceOS: “Fabula, let me explain…”</span>
+          <span className="dim">{settings.engine === "builtin" ? "Press play and just start explaining. Fabula listens and draws." : "Press play, then talk to VoiceOS: “Fabula, let me explain…”"}</span>
         ) : session.paused ? (
           <span className="dim">Paused. Fabula won’t draw anything until you press play.</span>
         ) : shown ? (
@@ -303,7 +317,8 @@ export function SessionScreen({ state }: { state: FabulaState }) {
   const [viewLang, setViewLang] = useState<string | null>(null);
 
   // Live captions from this browser while listening (VoiceOS still does the drawing).
-  const mic = useSpeechCaptions(session.listening && !session.paused && settings.captionsOnBoard, settings.speakLanguage);
+  // The browser microphone feeds the captions and, with the built-in engine, Fabula's AI.
+  const mic = useSpeechCaptions(session.listening && !session.paused && (settings.captionsOnBoard || settings.engine === "builtin"), settings.speakLanguage);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -432,8 +447,10 @@ export function SessionScreen({ state }: { state: FabulaState }) {
                       <div className="hand big">just talk.</div>
                       <p>
                         {session.listening
-                          ? "Talk to VoiceOS (your Agent shortcut) and start with “Fabula, …”. Notes and pictures appear here as you speak."
-                          : "Press play below, then talk to VoiceOS."}
+                          ? settings.engine === "builtin"
+                            ? "Just start explaining out loud. Each time you pause, Fabula draws what you said."
+                            : "Talk to VoiceOS (your Agent shortcut) and start with “Fabula, …”. Notes and pictures appear here as you speak."
+                          : "Press play below, then start explaining."}
                       </p>
                       <button className="btn" onClick={(e) => { e.stopPropagation(); setSel("new"); }}>Or add something by hand</button>
                     </div>

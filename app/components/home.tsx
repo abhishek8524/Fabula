@@ -169,6 +169,11 @@ export function HomeScreen({ state }: { state: FabulaState }) {
   const [eq, setEq] = useState<EquationMode>(state.settings.equations);
   const [folder, setFolder] = useState<string | null>(null);
   const voiceos = !!state.voiceosSeenAt;
+  const builtin = state.settings.engine === "builtin";
+  const ready = builtin ? state.brain.configured : voiceos;
+  const status = builtin
+    ? ready ? `Fabula AI ready (${state.brain.provider})` : "Add a free AI key to draw by voice"
+    : voiceos ? "VoiceOS connected" : "Connect VoiceOS to draw by voice";
   const styleName = STYLES.find((s) => s.key === style)!.name.toLowerCase();
   const eqLine = { drawn: "words drawn live", typed: "words typed out", pen: "room for your pen" }[eq];
 
@@ -184,9 +189,9 @@ export function HomeScreen({ state }: { state: FabulaState }) {
             </h1>
             <p className="lead">Fabula listens while you talk and draws the pictures as you go — so the people you&apos;re explaining to can follow along.</p>
           </div>
-          <a className="mic-status" href="/settings#microphone" title={voiceos ? "VoiceOS has talked to Fabula" : "Install the Fabula integration in VoiceOS"}>
+          <a className="mic-status" href="/settings#microphone" title="Microphone & drawing engine settings">
             <img src="/figma/mic.svg" width={22} height={22} alt="" />
-            {voiceos ? "VoiceOS connected" : "Connect VoiceOS to draw by voice"} · captions {state.settings.captionsOnBoard ? "on" : "off"}
+            {status} · captions {state.settings.captionsOnBoard ? "on" : "off"}
           </a>
         </div>
 
