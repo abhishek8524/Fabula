@@ -3,16 +3,28 @@
 type Step = [action: string, args?: Record<string, any>];
 
 export const DEMOS: Record<string, { label: string; steps: Step[] }> = {
+  vision: {
+    label: "Vision: my 2027",
+    steps: [
+      ["start_board", { title: "My 2027", type: "vision", summary: "Ship the startup, get fit, see the world, and stay close to family." }],
+      ["add_tile", { caption: "Launch Fabula", search: "startup presentation stage" }],
+      ["add_tile", { caption: "Run a half marathon", search: "marathon runners" }],
+      ["add_tile", { caption: "Backpack through Japan", search: "mount fuji cherry blossom" }],
+      ["add_tile", { caption: "Sunday dinners at home", search: "family dinner table" }],
+      ["add_tile", { caption: "Read 24 books", search: "reading books cozy" }],
+      ["flag_gap", { text: "Which of these matters most if you only get one?" }],
+    ],
+  },
   story: {
     label: "Story: Romeo & Juliet",
     steps: [
       ["start_board", { title: "Romeo & Juliet in 6 frames", type: "storyboard", summary: "Two teens from feuding families fall in love; secrecy and bad timing end in tragedy." }],
-      ["add_panel", { title: "The Feud", caption: "Verona's streets erupt as the Montagues and Capulets brawl again.", emoji: "⚔️", characters: ["Montagues", "Capulets"], mood: "tense" }],
-      ["add_panel", { title: "The Party", caption: "Romeo sneaks into the Capulet ball and locks eyes with Juliet.", emoji: "🎭", characters: ["Romeo", "Juliet"], mood: "happy" }],
-      ["add_panel", { title: "The Balcony", caption: "They confess their love, knowing their families are enemies.", emoji: "🌙", characters: ["Romeo", "Juliet"], mood: "calm" }],
-      ["add_panel", { title: "Secret Wedding", caption: "Friar Laurence marries them in secret, hoping to end the feud.", emoji: "💍", characters: ["Romeo", "Juliet", "Friar Laurence"], mood: "happy" }],
-      ["add_panel", { title: "Banished", caption: "Romeo kills Tybalt in a fight and is exiled from Verona.", emoji: "🗡️", characters: ["Romeo", "Tybalt"], mood: "dark" }],
-      ["add_panel", { title: "The Tomb", caption: "A missed message leads both lovers to die in the Capulet tomb.", emoji: "🥀", characters: ["Romeo", "Juliet"], mood: "sad" }],
+      ["add_panel", { title: "The Feud", caption: "Verona's streets erupt as the Montagues and Capulets brawl again.", picture: "sword fight street", emoji: "⚔️", characters: ["Montagues", "Capulets"], mood: "tense" }],
+      ["add_panel", { title: "The Party", caption: "Romeo sneaks into the Capulet ball and locks eyes with Juliet.", picture: "masquerade ball", emoji: "🎭", characters: ["Romeo", "Juliet"], mood: "happy" }],
+      ["add_panel", { title: "The Balcony", caption: "They confess their love, knowing their families are enemies.", picture: "balcony night moon", emoji: "🌙", characters: ["Romeo", "Juliet"], mood: "calm" }],
+      ["add_panel", { title: "Secret Wedding", caption: "Friar Laurence marries them in secret, hoping to end the feud.", picture: "wedding chapel candles", emoji: "💍", characters: ["Romeo", "Juliet", "Friar Laurence"], mood: "happy" }],
+      ["add_panel", { title: "Banished", caption: "Romeo kills Tybalt in a fight and is exiled from Verona.", picture: "sword duel", emoji: "🗡️", characters: ["Romeo", "Tybalt"], mood: "dark" }],
+      ["add_panel", { title: "The Tomb", caption: "A missed message leads both lovers to die in the Capulet tomb.", picture: "tomb candles roses", emoji: "🥀", characters: ["Romeo", "Juliet"], mood: "sad" }],
       ["flag_gap", { text: "Why does the Friar's letter never reach Romeo?" }],
     ],
   },

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { describeBoard, dispatch, getState } from "../../../lib/store";
+import { describeBoard, dispatchFrom, getState } from "../../../lib/store";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -18,7 +18,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const { action, args } = await req.json();
-    const result = dispatch(action, args ?? {});
+    const result = dispatchFrom(req.headers.get("x-fabula-source"), action, args ?? {});
     return NextResponse.json({ ok: true, result });
   } catch (e: any) {
     return NextResponse.json({ ok: false, error: e?.message ?? String(e) }, { status: 400 });

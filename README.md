@@ -19,12 +19,38 @@ Every board has a **"What's missing"** panel: the agent flags skipped steps, mis
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
+npm run build && npm start   # the real app: http://localhost:3000
+# or, while coding:  npm run dev
 ```
+
+Using the app: the home screen lists your saved boards (search, rename, duplicate, delete).
+Inside a board: click any item to edit it in the right panel, drag items to reorder
+(on a problem map, drag a sticky into another column to change its type), **＋ Add** to add by hand,
+**⤓ PNG / ⤓ PDF** to export. Click "← Boards" (top left) to go home.
+Backup demo buttons appear only at http://localhost:3000/?demo
 
 Open http://localhost:3000 and put it on the big screen.
 
-## 2. Connect VoiceOS (2 min)
+### AI pictures (storyboards + vision boards)
+
+Create `.env.local` in this folder (it is git-ignored, never commit it):
+
+```
+GEMINI_API_KEY=your-key-from-aistudio.google.com
+```
+
+Image generation needs **billing enabled** on the Google AI Studio project (free keys get 0 image quota).
+Without it, Fabula tries the free Pollinations service, which is rate-limited; if both fail, panels keep their emoji.
+Optional: `GEMINI_IMAGE_MODEL` (default `gemini-3.1-flash-lite-image`), `GEMINI_PARALLEL` (pictures drawn at once, default 1).
+
+Boards are saved to `data/boards.json` and pictures to `data/images/` (both git-ignored), so nothing is lost on restart.
+
+## 2. Connect VoiceOS (1 min) — recommended
+
+VoiceOS → **Settings → Agent Mode → Integrations → Install from folder** → pick the [`voiceos/`](voiceos/) folder.
+Details, Node path and troubleshooting: [voiceos/README.md](voiceos/README.md). Check it with `node voiceos/verify.mjs`.
+
+## 2b. Older way: custom MCP command
 
 1. Sign up for VoiceOS with code **WESTERN**, install it, sign in.
 2. VoiceOS → **Settings → Integrations → Custom Integrations → Add**
@@ -38,6 +64,9 @@ npx tsx /ABSOLUTE/PATH/TO/fabula/mcp/server.ts
    - Mac example: `npx tsx /Users/abhishek/fabula/mcp/server.ts`
    - Windows example: `npx tsx C:\Users\abhishek\fabula\mcp\server.ts`
    - If VoiceOS can't find `npx`, use the full path from `which npx` (Mac) / `where npx` (Windows).
+   - **Most reliable on Mac** (VoiceOS doesn't get your Terminal's PATH, so plain `npx` fails with "env: node: No such file"):
+     `/opt/homebrew/bin/node /ABSOLUTE/PATH/TO/fabula/node_modules/tsx/dist/cli.mjs /ABSOLUTE/PATH/TO/fabula/mcp/server.ts`
+     (use the path from `which node`)
 5. Keep `npm run dev` running. Talk to VoiceOS: *"Fabula, let me explain the plot of Inception…"*
 
 Optional: if the web app runs on another port/host, set env `FABULA_URL=http://localhost:3000`.
@@ -50,7 +79,7 @@ npm run test:mcp     # launches the MCP server like VoiceOS does and draws a boa
 
 ## 3. Backup demos (if Wi-Fi / mic dies)
 
-Right sidebar → **Backup demos**: 🎬 Story · 📉 Business · ➗ Math · 🧭 Process. They replay through the exact same actions the voice agent uses, so they animate identically.
+Open http://localhost:3000/?demo → right sidebar → **Demo deck**: 🎬 Story · 📉 Business · ➗ Math · 🧭 Process. They replay through the exact same actions the voice agent uses, so they animate identically.
 
 ---
 
@@ -58,7 +87,7 @@ Right sidebar → **Backup demos**: 🎬 Story · 📉 Business · ➗ Math · �
 
 | Tool | Does |
 |---|---|
-| `start_board(title, type, summary?)` | New board: `storyboard` / `map` / `steps` / `flow` |
+| `start_board(title, type, summary?)` | New board: `storyboard` / `map` / `steps` / `flow` / `vision` |
 | `add_panel(title, caption, emoji?, characters?, mood?)` | Storyboard scene |
 | `add_node(label, role, detail?)` | Map box: problem / cause / effect / fix / actor / idea |
 | `connect(from, to, label?)` | Arrow between two boxes (matched by label) |
@@ -66,6 +95,8 @@ Right sidebar → **Backup demos**: 🎬 Story · 📉 Business · ➗ Math · �
 | `set_answer(answer)` | Highlighted final answer |
 | `add_stage(label, detail?, owner?)` | Process stage (auto-connected) |
 | `flag_gap(text)` / `resolve_gap(ref)` | "What's missing" questions |
+| `add_picture(caption, prompt?)` | AI-painted picture on a `vision` board |
+| `redraw_picture(ref, prompt?)` | Repaint a panel or vision picture |
 | `get_board()` | Board as text → "summarize this", "what am I missing?" |
 | `set_summary`, `switch_board`, `remove_item` | Editing |
 

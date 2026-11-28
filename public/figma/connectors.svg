@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="480" height="190" viewBox="0 0 480 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Connectors">
+<path id="Vector" d="M160 72C200 72 210 52 246 54" stroke-width="2" stroke="#15171E"/>
+<path id="Vector_2" d="M240 48L248 54L239 60" stroke-width="2" stroke="#15171E"/>
+<path id="Vector_3" d="M300 104C310 120 304 130 296 138" stroke-width="2" stroke="#15171E"/>
+<path id="Vector_4" d="M290 132L296 140L303 133" stroke-width="2" stroke="#15171E"/>
+<path id="Vector_5" d="M442 62C442 74.1503 432.15 84 420 84C407.85 84 398 74.1503 398 62C398 49.8497 407.85 40 420 40C432.15 40 442 49.8497 442 62Z" stroke-width="3" stroke="#F0A500"/>
+<path id="Vector_6" d="M420 30V22M420 102V94M452 62H460M380 62H388" stroke-width="3" stroke-linecap="round" stroke="#F0A500"/>
+</g>
+</svg>

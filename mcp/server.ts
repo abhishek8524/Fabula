@@ -32,9 +32,10 @@ const server = new McpServer(
       "Fabula turns what the user explains out loud into a live visual board in their browser. " +
       "When the user starts explaining something, FIRST call start_board and pick the type that fits: " +
       "'storyboard' for movies, books, stories, events in order; 'map' for business or life problems (causes, effects, fixes); " +
-      "'steps' for maths, physics, coding or any worked problem; 'flow' for processes, plans, launches, workflows. " +
+      "'steps' for maths, physics, coding or any worked problem; 'flow' for processes, plans, launches, workflows; 'vision' for goals, dreams, moods, a story told as pictures, or when the user asks for a vision board. " +
       "Then, as they keep talking, break what they say into small pieces and add them one tool call at a time " +
-      "(add_panel, add_node + connect, add_step + set_answer, add_stage). Keep labels short (2-6 words). " +
+      "(add_panel, add_node + connect, add_step + set_answer, add_stage, add_picture). Keep labels short (2-6 words). " +
+      "Storyboard panels and vision pictures get a photo from the internet automatically; pass 2-4 concrete search words (picture/search) for good matches, and use redraw_picture if the user wants a different picture. " +
       "Whenever something important is missing, unclear, contradictory, or assumed, call flag_gap with a short question. " +
       "Use get_board to answer questions like 'summarize this' or 'what am I missing'.",
   }
@@ -45,10 +46,10 @@ server.registerTool(
   {
     title: "Start a new board",
     description:
-      "Start a fresh visual board. Choose type: storyboard (movie/story/sequence of events), map (business or real-life problem with causes/effects/fixes), steps (maths or worked problem), flow (process, plan, workflow).",
+      "Start a fresh visual board. Choose type: storyboard (movie/story/sequence of events, each scene gets an AI picture), map (business or real-life problem with causes/effects/fixes), steps (maths or worked problem), flow (process, plan, workflow), vision (vision board: a collage of AI pictures for goals, dreams, moods or a story).",
     inputSchema: {
       title: z.string().describe("Short title, e.g. 'Inception in 6 frames' or 'Why our café loses customers'"),
-      type: z.enum(["storyboard", "map", "steps", "flow"]),
+      type: z.enum(["storyboard", "map", "steps", "flow", "vision"]),
       summary: z.string().optional().describe("One-sentence summary of what the user is explaining"),
     },
   },
@@ -73,12 +74,54 @@ server.registerTool(
       emoji: z.string().optional().describe("One emoji that visualizes the scene"),
       characters: z.array(z.string()).optional(),
       mood: z.enum(["calm", "tense", "happy", "sad", "dark", "epic"]).optional(),
+      picture: z.string().optional().describe("2-4 concrete words to search a photo for this scene, e.g. 'balcony night moon'"),
     },
   },
   async (args) => {
     try {
       await call("add_panel", args);
       return text(`Panel "${args.title}" added.`);
+    } catch (e) {
+      return fail(e);
+    }
+  }
+);
+
+server.registerTool(
+  "add_picture",
+  {
+    title: "Add a picture to the vision board",
+    description:
+      "Add one picture (found on the internet) to a vision board. Use one picture per goal, dream, feeling or story moment the user describes.",
+    inputSchema: {
+      caption: z.string().describe("2-6 word handwritten caption, e.g. 'Run the Toronto marathon'"),
+      search: z.string().optional().describe("2-4 concrete words to search a photo, e.g. 'marathon runners city'. Leave out to search the caption."),
+    },
+  },
+  async (args) => {
+    try {
+      await call("add_tile", args);
+      return text(`Finding a picture for "${args.caption}"; it will appear on the board in a few seconds.`);
+    } catch (e) {
+      return fail(e);
+    }
+  }
+);
+
+server.registerTool(
+  "redraw_picture",
+  {
+    title: "Change a picture",
+    description: "Swap the picture on a storyboard panel or vision board picture for a different one, optionally with new search words.",
+    inputSchema: {
+      ref: z.string().describe("Title or caption of the panel/picture to change"),
+      search: z.string().optional().describe("New 2-4 search words; leave out to get a different picture for the same idea"),
+    },
+  },
+  async (args) => {
+    try {
+      await call("redraw", args);
+      return text(`Finding a new picture for "${args.ref}".`);
     } catch (e) {
       return fail(e);
     }
